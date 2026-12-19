@@ -9,7 +9,8 @@ final class Settings {
         static let restSeconds = "restSeconds"
         static let playSound = "playSound"  // old on/off switch, read once to carry it over
         static let soundPath = "soundPath"
-        static let soundAtBreakEnd = "soundAtBreakEnd"
+        static let soundAtBreakEnd = "soundAtBreakEnd"  // old on/off switch, read once to carry it over
+        static let endSoundPath = "endSoundPath"
         static let resetAfterAway = "resetAfterAway"
     }
 
@@ -21,8 +22,8 @@ final class Settings {
     var restSeconds: Int { didSet { defaults.set(restSeconds, forKey: Key.restSeconds) } }
     /// Sound file played when a break starts; empty for none.
     var soundPath: String { didSet { defaults.set(soundPath, forKey: Key.soundPath) } }
-    /// Also play the sound when a break is over, so you know to look back.
-    var soundAtBreakEnd: Bool { didSet { defaults.set(soundAtBreakEnd, forKey: Key.soundAtBreakEnd) } }
+    /// Sound file played when a break is over, so you know to look back; empty for none.
+    var endSoundPath: String { didSet { defaults.set(endSoundPath, forKey: Key.endSoundPath) } }
     /// When the screen was locked or asleep for at least one break, start a fresh cycle.
     var resetAfterAway: Bool { didSet { defaults.set(resetAfterAway, forKey: Key.resetAfterAway) } }
 
@@ -30,7 +31,6 @@ final class Settings {
         defaults.register(defaults: [
             Key.focusMinutes: 20,
             Key.restSeconds: 20,
-            Key.soundAtBreakEnd: false,
             Key.resetAfterAway: true,
         ])
         focusMinutes = defaults.integer(forKey: Key.focusMinutes)
@@ -40,7 +40,11 @@ final class Settings {
         } else {
             soundPath = defaults.bool(forKey: Key.playSound) ? SoundLibrary.defaultPath : ""
         }
-        soundAtBreakEnd = defaults.bool(forKey: Key.soundAtBreakEnd)
+        if let saved = defaults.string(forKey: Key.endSoundPath) {
+            endSoundPath = saved
+        } else {
+            endSoundPath = defaults.bool(forKey: Key.soundAtBreakEnd) ? soundPath : ""
+        }
         resetAfterAway = defaults.bool(forKey: Key.resetAfterAway)
     }
 }

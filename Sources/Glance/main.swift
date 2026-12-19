@@ -24,8 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         engine.onBreakFinished = { [weak self] in
-            guard let self, settings.soundAtBreakEnd else { return }
-            SoundLibrary.play(settings.soundPath)
+            guard let self else { return }
+            SoundLibrary.play(settings.endSoundPath)
         }
     }
 }

@@ -79,20 +79,8 @@ struct PanelView: View {
             row("Break length") {
                 Stepper("\(settings.restSeconds) s", value: $settings.restSeconds, in: 5...600, step: 5)
             }
-            row("Sound") {
-                Picker("Sound", selection: $settings.soundPath) {
-                    Text("None").tag("")
-                    ForEach(SoundLibrary.groups) { group in
-                        Section(group.title) {
-                            ForEach(group.sounds) { Text($0.name).tag($0.path) }
-                        }
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-            switchRow("Also play it when the break ends", isOn: $settings.soundAtBreakEnd)
-                .disabled(settings.soundPath.isEmpty)
+            row("Sound when break starts") { soundPicker($settings.soundPath) }
+            row("Sound when break ends") { soundPicker($settings.endSoundPath) }
             switchRow("Start over after the screen was locked", isOn: $settings.resetAfterAway)
             switchRow("Open at login", isOn: $login.enabled)
         }
@@ -101,6 +89,7 @@ struct PanelView: View {
         .onChange(of: settings.focusMinutes) { engine.durationsChanged() }
         .onChange(of: settings.restSeconds) { engine.durationsChanged() }
         .onChange(of: settings.soundPath) { _, path in SoundLibrary.play(path) }  // preview
+        .onChange(of: settings.endSoundPath) { _, path in SoundLibrary.play(path) }
     }
 
     private var footer: some View {
@@ -113,6 +102,19 @@ struct PanelView: View {
                 .buttonStyle(.borderless)
                 .font(.caption)
         }
+    }
+
+    private func soundPicker(_ selection: Binding<String>) -> some View {
+        Picker("Sound", selection: selection) {
+            Text("None").tag("")
+            ForEach(SoundLibrary.groups) { group in
+                Section(group.title) {
+                    ForEach(group.sounds) { Text($0.name).tag($0.path) }
+                }
+            }
+        }
+        .labelsHidden()
+        .fixedSize()
     }
 
     /// Label on the left, switch on the right edge, lined up with the rows above.
