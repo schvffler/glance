@@ -25,3 +25,9 @@ Try the reminder without waiting 20 minutes:
 ```bash
 open build/Glance.app --args -demoFocusSeconds 5
 ```
+
+The app is signed only for the Mac that built it, so build it yourself rather than copying the `.app` to another Mac.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
