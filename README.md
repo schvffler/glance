@@ -1,0 +1,26 @@
+# Glance
+
+A tiny macOS menu bar app for eye breaks. By default it follows the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds.
+
+- When a break starts, a small black strip grows out of the notch with a countdown. No full-screen overlay, no focus stealing. Hover it to skip the break.
+- Click the eye in the menu bar for the timer, pause / break now / start over, and settings (interval, break length, soft sound, open at login).
+- Locking the screen or sleeping counts as a break: when you come back, a fresh cycle starts (can be turned off).
+
+## Battery
+
+Between breaks the app holds one timer, set for the next break, and does nothing else (0% CPU, no wake-ups). The countdown only ticks while the panel or the reminder is on screen, once per second.
+
+## Build
+
+Needs macOS 26 or later and Swift 6.2 (Command Line Tools are enough).
+
+```bash
+./scripts/build-app.sh            # builds build/Glance.app
+./scripts/build-app.sh --install  # also copies it to /Applications and starts it
+```
+
+Try the reminder without waiting 20 minutes:
+
+```bash
+open build/Glance.app --args -demoFocusSeconds 5
+```
