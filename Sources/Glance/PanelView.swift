@@ -79,14 +79,28 @@ struct PanelView: View {
             row("Break length") {
                 Stepper("\(settings.restSeconds) s", value: $settings.restSeconds, in: 5...600, step: 5)
             }
-            Toggle("Soft sound when a break starts", isOn: $settings.playSound)
-            Toggle("Start over after the screen was locked", isOn: $settings.resetAfterAway)
-            Toggle("Open at login", isOn: $login.enabled)
+            row("Sound") {
+                Picker("Sound", selection: $settings.soundPath) {
+                    Text("None").tag("")
+                    ForEach(SoundLibrary.groups) { group in
+                        Section(group.title) {
+                            ForEach(group.sounds) { Text($0.name).tag($0.path) }
+                        }
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            switchRow("Also play it when the break ends", isOn: $settings.soundAtBreakEnd)
+                .disabled(settings.soundPath.isEmpty)
+            switchRow("Start over after the screen was locked", isOn: $settings.resetAfterAway)
+            switchRow("Open at login", isOn: $login.enabled)
         }
         .toggleStyle(.switch)
         .controlSize(.small)
         .onChange(of: settings.focusMinutes) { engine.durationsChanged() }
         .onChange(of: settings.restSeconds) { engine.durationsChanged() }
+        .onChange(of: settings.soundPath) { _, path in SoundLibrary.play(path) }  // preview
     }
 
     private var footer: some View {
@@ -98,6 +112,14 @@ struct PanelView: View {
             Button("Quit") { NSApp.terminate(nil) }
                 .buttonStyle(.borderless)
                 .font(.caption)
+        }
+    }
+
+    /// Label on the left, switch on the right edge, lined up with the rows above.
+    private func switchRow(_ title: String, isOn: Binding<Bool>) -> some View {
+        row(title) {
+            Toggle(title, isOn: isOn)
+                .labelsHidden()
         }
     }
 

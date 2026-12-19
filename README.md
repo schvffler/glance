@@ -3,7 +3,8 @@
 A tiny macOS menu bar app for eye breaks. By default it follows the 20-20-20 rule: every 20 minutes, look at something 20 feet away for 20 seconds.
 
 - When a break starts, a small black strip grows out of the notch with a countdown. No full-screen overlay, no focus stealing. Hover it to skip the break.
-- Click the eye in the menu bar for the timer, pause / break now / start over, and settings (interval, break length, soft sound, open at login).
+- Click the eye in the menu bar for the timer, pause / break now / start over, and settings (interval, break length, sound, open at login).
+- Pick a break sound from the ones built into macOS (Mac alert sounds and the Modern, Newer and Classic tones) or your own in ~/Library/Sounds. It previews when you pick it and can also play when the break ends.
 - Locking the screen or sleeping counts as a break: when you come back, a fresh cycle starts (can be turned off).
 
 ## Battery

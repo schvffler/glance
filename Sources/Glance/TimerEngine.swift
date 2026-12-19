@@ -19,6 +19,8 @@ final class TimerEngine {
     private var pausedRemaining: TimeInterval = 0
 
     @ObservationIgnored var onPhaseChange: ((Phase) -> Void)?
+    /// Called when a break runs out on its own (not when skipped).
+    @ObservationIgnored var onBreakFinished: (() -> Void)?
     @ObservationIgnored private var phaseTimer: Timer?
     @ObservationIgnored private var tickTimer: Timer?
     @ObservationIgnored private var tickClients = 0
@@ -151,7 +153,9 @@ final class TimerEngine {
             schedulePhaseEnd()  // fired early (clock change); try again
             return
         }
+        let finishedBreak = phase == .rest
         begin(phase == .focus ? .rest : .focus)
+        if finishedBreak { onBreakFinished?() }
     }
 
     // MARK: - Sleep, screen lock

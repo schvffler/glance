@@ -18,10 +18,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switch phase {
             case .rest:
                 overlay.show()
-                if settings.playSound { NSSound(named: "Tink")?.play() }
+                SoundLibrary.play(settings.soundPath)
             case .focus:
                 overlay.hide()
             }
+        }
+        engine.onBreakFinished = { [weak self] in
+            guard let self, settings.soundAtBreakEnd else { return }
+            SoundLibrary.play(settings.soundPath)
         }
     }
 }
