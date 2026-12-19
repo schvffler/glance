@@ -35,15 +35,13 @@ final class Settings {
         ])
         focusMinutes = defaults.integer(forKey: Key.focusMinutes)
         restSeconds = defaults.integer(forKey: Key.restSeconds)
-        if let saved = defaults.string(forKey: Key.soundPath) {
-            soundPath = saved
-        } else {
-            soundPath = defaults.bool(forKey: Key.playSound) ? SoundLibrary.defaultPath : ""
-        }
+        let startSound = defaults.string(forKey: Key.soundPath)
+            ?? (defaults.bool(forKey: Key.playSound) ? SoundLibrary.defaultPath : "")
+        soundPath = startSound
         if let saved = defaults.string(forKey: Key.endSoundPath) {
             endSoundPath = saved
         } else {
-            endSoundPath = defaults.bool(forKey: Key.soundAtBreakEnd) ? soundPath : ""
+            endSoundPath = defaults.bool(forKey: Key.soundAtBreakEnd) ? startSound : ""
         }
         resetAfterAway = defaults.bool(forKey: Key.resetAfterAway)
     }
