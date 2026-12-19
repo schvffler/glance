@@ -10,10 +10,12 @@ struct PanelView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            header
-            CountdownText(seconds: engine.displaySeconds, size: 52)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(engine.isPaused ? .secondary : .primary)
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                CountdownText(seconds: engine.displaySeconds, size: 52)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(engine.isPaused ? .secondary : .primary)
+            }
             ProgressBar(progress: engine.progress, tint: engine.phase == .rest ? .mint : .accentColor)
             controls
             Divider()
