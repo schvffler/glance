@@ -18,8 +18,6 @@ struct PanelView: View {
             controls
             Divider()
             preferences
-            Divider()
-            footer
         }
         .padding(16)
         .frame(width: 300)
@@ -28,17 +26,10 @@ struct PanelView: View {
     // MARK: Parts
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 7, height: 7)
-            Text(statusTitle)
-                .font(.callout.weight(.medium))
-                .foregroundStyle(.secondary)
-                .contentTransition(.interpolate)
-            Spacer()
-        }
-        .animation(.smooth, value: statusTitle)
+        Text(statusTitle)
+            .font(.title3.weight(.semibold))
+            .contentTransition(.interpolate)
+            .animation(.smooth, value: statusTitle)
     }
 
     private var controls: some View {
@@ -94,17 +85,6 @@ struct PanelView: View {
         .onChange(of: settings.endSoundPath) { _, path in SoundLibrary.play(path, volume: settings.endVolume) }
     }
 
-    private var footer: some View {
-        HStack {
-            Text("20 min · 20 s · 20 ft is the 20-20-20 rule")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-            Spacer()
-            Button("Quit") { NSApp.terminate(nil) }
-                .buttonStyle(.borderless)
-                .font(.caption)
-        }
-    }
 
     private func soundPicker(_ selection: Binding<String>) -> some View {
         Picker("Sound", selection: selection) {
@@ -159,10 +139,6 @@ struct PanelView: View {
         return engine.phase == .focus ? "Next break in" : "Look into the distance"
     }
 
-    private var statusColor: Color {
-        if engine.isPaused { return .secondary }
-        return engine.phase == .focus ? .green : .mint
-    }
 
 }
 

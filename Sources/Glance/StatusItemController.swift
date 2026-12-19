@@ -22,12 +22,34 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
         if let button = item.button {
             button.target = self
-            button.action = #selector(togglePanel)
+            button.action = #selector(clicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         trackIcon()
     }
 
-    @objc private func togglePanel() {
+    /// Left click opens the panel; right click (or Control-click) shows the Quit menu.
+    @objc private func clicked() {
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            showMenu()
+        } else {
+            togglePanel()
+        }
+    }
+
+    private func showMenu() {
+        popover.performClose(nil)
+        let menu = NSMenu()
+        let quit = NSMenuItem(title: "Quit Glance", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(quit)
+        // Attach the menu just for this click so a left click keeps opening the panel.
+        item.menu = menu
+        item.button?.performClick(nil)
+        item.menu = nil
+    }
+
+    private func togglePanel() {
         guard let button = item.button else { return }
         if popover.isShown {
             popover.performClose(nil)
