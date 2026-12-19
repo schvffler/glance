@@ -7,6 +7,16 @@ A tiny macOS menu bar app for eye breaks. By default it follows the 20-20-20 rul
 - Pick a break sound from the ones built into macOS (Mac alert sounds and the Modern, Newer and Classic tones) or your own in ~/Library/Sounds. Choose one sound for when a break starts and another for when it ends; each has its own volume and previews when you pick it.
 - Locking the screen or sleeping counts as a break: when you come back, a fresh cycle starts (can be turned off).
 
+## Install
+
+Needs macOS 26 or later (Apple silicon or Intel).
+
+1. Download `Glance-x.y.z.zip` from [Releases](https://github.com/schvffler/glance/releases/latest), unzip it and move **Glance** to Applications.
+2. Open it. macOS says it can't check the app, because Glance isn't signed with a paid Apple developer certificate. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to Glance, and confirm.
+
+You only do this once. Or, in Terminal: `xattr -dr com.apple.quarantine /Applications/Glance.app`
+
 ## Battery
 
 Between breaks the app holds one timer, set for the next break, and does nothing else (0% CPU, no wake-ups). The countdown only ticks while the panel or the reminder is on screen, once per second.
@@ -20,13 +30,13 @@ Needs macOS 26 or later and Swift 6.2 (Command Line Tools are enough).
 ./scripts/build-app.sh --install  # also copies it to /Applications and starts it
 ```
 
+To make a release zip: `./scripts/release.sh 0.2.0` (output in `build/release`).
+
 Try the reminder without waiting 20 minutes:
 
 ```bash
 open build/Glance.app --args -demoFocusSeconds 5
 ```
-
-The app is signed only for the Mac that built it, so build it yourself rather than copying the `.app` to another Mac.
 
 ## License
 
