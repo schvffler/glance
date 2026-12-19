@@ -41,11 +41,12 @@ enum SoundLibrary {
 
     @MainActor private static var playing: NSSound?
 
-    /// Plays the sound at `path`; an empty path means no sound.
-    @MainActor static func play(_ path: String) {
+    /// Plays the sound at `path` at `volume` (0…1); an empty path means no sound.
+    @MainActor static func play(_ path: String, volume: Double = 1) {
         playing?.stop()
         playing = nil
         guard !path.isEmpty, let sound = NSSound(contentsOfFile: path, byReference: true) else { return }
+        sound.volume = Float(min(1, max(0, volume)))
         sound.play()
         playing = sound
     }

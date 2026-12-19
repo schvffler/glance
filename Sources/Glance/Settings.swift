@@ -11,6 +11,8 @@ final class Settings {
         static let soundPath = "soundPath"
         static let soundAtBreakEnd = "soundAtBreakEnd"  // old on/off switch, read once to carry it over
         static let endSoundPath = "endSoundPath"
+        static let startVolume = "startVolume"
+        static let endVolume = "endVolume"
         static let resetAfterAway = "resetAfterAway"
     }
 
@@ -24,6 +26,10 @@ final class Settings {
     var soundPath: String { didSet { defaults.set(soundPath, forKey: Key.soundPath) } }
     /// Sound file played when a break is over, so you know to look back; empty for none.
     var endSoundPath: String { didSet { defaults.set(endSoundPath, forKey: Key.endSoundPath) } }
+    /// Volume of the start sound, 0…1.
+    var startVolume: Double { didSet { defaults.set(startVolume, forKey: Key.startVolume) } }
+    /// Volume of the end sound, 0…1.
+    var endVolume: Double { didSet { defaults.set(endVolume, forKey: Key.endVolume) } }
     /// When the screen was locked or asleep for at least one break, start a fresh cycle.
     var resetAfterAway: Bool { didSet { defaults.set(resetAfterAway, forKey: Key.resetAfterAway) } }
 
@@ -32,6 +38,8 @@ final class Settings {
             Key.focusMinutes: 20,
             Key.restSeconds: 20,
             Key.resetAfterAway: true,
+            Key.startVolume: 1.0,
+            Key.endVolume: 1.0,
         ])
         focusMinutes = defaults.integer(forKey: Key.focusMinutes)
         restSeconds = defaults.integer(forKey: Key.restSeconds)
@@ -44,5 +52,7 @@ final class Settings {
             endSoundPath = defaults.bool(forKey: Key.soundAtBreakEnd) ? startSound : ""
         }
         resetAfterAway = defaults.bool(forKey: Key.resetAfterAway)
+        startVolume = defaults.double(forKey: Key.startVolume)
+        endVolume = defaults.double(forKey: Key.endVolume)
     }
 }

@@ -80,7 +80,9 @@ struct PanelView: View {
                 Stepper("\(settings.restSeconds) s", value: $settings.restSeconds, in: 5...600, step: 5)
             }
             row("Sound when break starts") { soundPicker($settings.soundPath) }
+            volumeSlider($settings.startVolume, path: settings.soundPath)
             row("Sound when break ends") { soundPicker($settings.endSoundPath) }
+            volumeSlider($settings.endVolume, path: settings.endSoundPath)
             switchRow("Start over after the screen was locked", isOn: $settings.resetAfterAway)
             switchRow("Open at login", isOn: $login.enabled)
         }
@@ -88,8 +90,8 @@ struct PanelView: View {
         .controlSize(.small)
         .onChange(of: settings.focusMinutes) { engine.durationsChanged() }
         .onChange(of: settings.restSeconds) { engine.durationsChanged() }
-        .onChange(of: settings.soundPath) { _, path in SoundLibrary.play(path) }  // preview
-        .onChange(of: settings.endSoundPath) { _, path in SoundLibrary.play(path) }
+        .onChange(of: settings.soundPath) { _, path in SoundLibrary.play(path, volume: settings.startVolume) }  // preview
+        .onChange(of: settings.endSoundPath) { _, path in SoundLibrary.play(path, volume: settings.endVolume) }
     }
 
     private var footer: some View {
@@ -115,6 +117,22 @@ struct PanelView: View {
         }
         .labelsHidden()
         .fixedSize()
+    }
+
+    /// Quiet to loud; plays the sound once you let go, so you hear the new level.
+    private func volumeSlider(_ volume: Binding<Double>, path: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "speaker.fill")
+            Slider(value: volume, in: 0...1) { editing in
+                if !editing { SoundLibrary.play(path, volume: volume.wrappedValue) }
+            }
+            .controlSize(.mini)
+            Image(systemName: "speaker.wave.3.fill")
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .disabled(path.isEmpty)
+        .opacity(path.isEmpty ? 0.4 : 1)
     }
 
     /// Label on the left, switch on the right edge, lined up with the rows above.
