@@ -76,6 +76,7 @@ struct PanelView: View {
             volumeSlider($settings.startVolume, path: settings.soundPath)
             row("Sound when break ends") { soundPicker($settings.endSoundPath) }
             volumeSlider($settings.endVolume, path: settings.endSoundPath)
+            switchRow("Mute while mic or camera is in use", isOn: $settings.muteWhenMicOrCameraInUse)
             switchRow("Start over after the screen was locked", isOn: $settings.resetAfterAway)
             switchRow("Open at login", isOn: $login.enabled)
         }

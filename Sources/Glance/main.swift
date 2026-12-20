@@ -18,15 +18,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switch phase {
             case .rest:
                 overlay.show()
-                SoundLibrary.play(settings.soundPath, volume: settings.startVolume)
+                playBreakSound(settings.soundPath, volume: settings.startVolume)
             case .focus:
                 overlay.hide()
             }
         }
         engine.onBreakFinished = { [weak self] in
             guard let self else { return }
-            SoundLibrary.play(settings.endSoundPath, volume: settings.endVolume)
+            playBreakSound(settings.endSoundPath, volume: settings.endVolume)
         }
+    }
+
+    private func playBreakSound(_ path: String, volume: Double) {
+        if settings.muteWhenMicOrCameraInUse && MediaActivity.micOrCameraInUse { return }
+        SoundLibrary.play(path, volume: volume)
     }
 }
 

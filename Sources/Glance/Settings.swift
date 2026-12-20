@@ -14,6 +14,7 @@ final class Settings {
         static let startVolume = "startVolume"
         static let endVolume = "endVolume"
         static let resetAfterAway = "resetAfterAway"
+        static let muteWhenMicOrCameraInUse = "muteWhenMicOrCameraInUse"
     }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
@@ -30,6 +31,10 @@ final class Settings {
     var startVolume: Double { didSet { defaults.set(startVolume, forKey: Key.startVolume) } }
     /// Volume of the end sound, 0…1.
     var endVolume: Double { didSet { defaults.set(endVolume, forKey: Key.endVolume) } }
+    /// Stay silent while any app uses the microphone or camera (calls, dictation, recording).
+    var muteWhenMicOrCameraInUse: Bool {
+        didSet { defaults.set(muteWhenMicOrCameraInUse, forKey: Key.muteWhenMicOrCameraInUse) }
+    }
     /// When the screen was locked or asleep for at least one break, start a fresh cycle.
     var resetAfterAway: Bool { didSet { defaults.set(resetAfterAway, forKey: Key.resetAfterAway) } }
 
@@ -39,6 +44,7 @@ final class Settings {
             Key.restSeconds: 20,
             Key.resetAfterAway: true,
             Key.startVolume: 1.0,
+            Key.muteWhenMicOrCameraInUse: true,
             Key.endVolume: 1.0,
         ])
         focusMinutes = defaults.integer(forKey: Key.focusMinutes)
@@ -53,6 +59,7 @@ final class Settings {
         }
         resetAfterAway = defaults.bool(forKey: Key.resetAfterAway)
         startVolume = defaults.double(forKey: Key.startVolume)
+        muteWhenMicOrCameraInUse = defaults.bool(forKey: Key.muteWhenMicOrCameraInUse)
         endVolume = defaults.double(forKey: Key.endVolume)
     }
 }
