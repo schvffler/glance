@@ -13,7 +13,6 @@ enum MediaActivity {
         cameraDevices().contains(where: cameraRunning)
     }
 
-    static var micOrCameraInUse: Bool { microphoneInUse || cameraInUse }
 
     // MARK: - Core Audio
 

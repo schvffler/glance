@@ -20,18 +20,28 @@ struct PanelView: View {
             controls
             Divider()
             preferences
+            Divider()
+            situations
         }
         .padding(16)
-        .frame(width: 300)
+        .frame(width: 340)
     }
 
     // MARK: Parts
 
     private var header: some View {
-        Text(statusTitle)
-            .font(.title3.weight(.semibold))
-            .contentTransition(.interpolate)
-            .animation(.smooth, value: statusTitle)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(statusTitle)
+                .font(.title3.weight(.semibold))
+                .contentTransition(.interpolate)
+            if let reason = engine.heldReason, !engine.isPaused {
+                Text("Starts when nothing applies anymore: \(reason)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .transition(.blurReplace)
+            }
+        }
+        .animation(.smooth, value: statusTitle)
     }
 
     private var controls: some View {
@@ -76,7 +86,6 @@ struct PanelView: View {
             volumeSlider($settings.startVolume, path: settings.soundPath)
             row("Sound when break ends") { soundPicker($settings.endSoundPath) }
             volumeSlider($settings.endVolume, path: settings.endSoundPath)
-            switchRow("Mute while mic or camera is in use", isOn: $settings.muteWhenMicOrCameraInUse)
             switchRow("Start over after the screen was locked", isOn: $settings.resetAfterAway)
             switchRow("Open at login", isOn: $login.enabled)
         }
@@ -88,6 +97,75 @@ struct PanelView: View {
         .onChange(of: settings.endSoundPath) { _, path in SoundLibrary.play(path, volume: settings.endVolume) }
     }
 
+
+    // MARK: Situations
+
+    private var situations: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("While…")
+                .font(.headline)
+            ForEach(Situation.allCases) { situation in
+                row(situation.title) { stylePicker(situation) }
+            }
+            appList
+            Text("If several apply, the quietest choice wins. “Nothing” keeps the break waiting until it's over.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .controlSize(.small)
+    }
+
+    private func stylePicker(_ situation: Situation) -> some View {
+        Picker(situation.title, selection: Binding(
+            get: { settings.style(for: situation) },
+            set: { settings.setStyle($0, for: situation) }
+        )) {
+            ForEach(BreakStyle.allCases) { Text($0.title).tag($0) }
+        }
+        .labelsHidden()
+        .fixedSize()
+    }
+
+    private var appList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(settings.ruleApps, id: \.self) { bundleID in
+                HStack(spacing: 8) {
+                    Image(nsImage: AppInfo.icon(bundleID))
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                    Text(AppInfo.name(bundleID))
+                        .lineLimit(1)
+                    Spacer()
+                    Button {
+                        settings.ruleApps.removeAll { $0 == bundleID }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Remove")
+                }
+            }
+            Menu("Add app…") {
+                let running = AppInfo.runningApps(excluding: settings.ruleApps)
+                if !running.isEmpty {
+                    Section("Open now") {
+                        ForEach(running, id: \.self) { id in
+                            Button(AppInfo.name(id)) { settings.ruleApps.append(id) }
+                        }
+                    }
+                }
+                Button("Choose from Applications…") {
+                    if let id = AppInfo.chooseApp(), !settings.ruleApps.contains(id) {
+                        settings.ruleApps.append(id)
+                    }
+                }
+            }
+            .fixedSize()
+        }
+        .padding(.leading, 2)
+    }
 
     private func soundPicker(_ selection: Binding<String>) -> some View {
         Picker("Sound", selection: selection) {
@@ -139,6 +217,7 @@ struct PanelView: View {
 
     private var statusTitle: String {
         if engine.isPaused { return "Paused" }
+        if engine.heldReason != nil { return "Break is waiting" }
         return engine.phase == .focus ? "Next break in" : "Look into the distance"
     }
 

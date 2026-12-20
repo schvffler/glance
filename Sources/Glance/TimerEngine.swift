@@ -17,10 +17,15 @@ final class TimerEngine {
     private(set) var endDate = Date()
     private(set) var now = Date()
     private var pausedRemaining: TimeInterval = 0
+    /// Why the due break is waiting, or nil. Set when the rules say "nothing" for what's going on.
+    private(set) var heldReason: String?
 
     @ObservationIgnored var onPhaseChange: ((Phase) -> Void)?
     /// Called when a break runs out on its own (not when skipped).
     @ObservationIgnored var onBreakFinished: (() -> Void)?
+    /// Asked when a break is due: return a reason to make it wait, or nil to start it.
+    @ObservationIgnored var holdReason: (() -> String?)?
+    @ObservationIgnored private var holdTimer: Timer?
     @ObservationIgnored private var phaseTimer: Timer?
     @ObservationIgnored private var tickTimer: Timer?
     @ObservationIgnored private var tickClients = 0
@@ -67,6 +72,7 @@ final class TimerEngine {
         pausedRemaining = max(0, endDate.timeIntervalSince(now))
         isPaused = true
         phaseTimer?.invalidate()
+        clearHold()
         rescheduleTick()
     }
 
@@ -126,6 +132,7 @@ final class TimerEngine {
 
     private func begin(_ newPhase: Phase) {
         let changed = newPhase != phase
+        clearHold()
         phase = newPhase
         isPaused = false
         now = Date()
@@ -153,9 +160,33 @@ final class TimerEngine {
             schedulePhaseEnd()  // fired early (clock change); try again
             return
         }
+        if phase == .focus, let reason = holdReason?() {
+            hold(reason)
+            return
+        }
         let finishedBreak = phase == .rest
         begin(phase == .focus ? .rest : .focus)
         if finishedBreak { onBreakFinished?() }
+    }
+
+    // MARK: - Waiting breaks
+
+    /// Keeps the due break waiting and looks again every few seconds (only while waiting).
+    private func hold(_ reason: String) {
+        heldReason = reason
+        holdTimer?.invalidate()
+        let timer = Timer(timeInterval: 5, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.phaseEnded() }
+        }
+        timer.tolerance = 2
+        RunLoop.main.add(timer, forMode: .common)
+        holdTimer = timer
+    }
+
+    private func clearHold() {
+        holdTimer?.invalidate()
+        holdTimer = nil
+        heldReason = nil
     }
 
     // MARK: - Sleep, screen lock
@@ -184,6 +215,7 @@ final class TimerEngine {
         // Nothing needs to happen while nobody is looking; the timers are rebuilt on return.
         phaseTimer?.invalidate()
         tickTimer?.invalidate()
+        holdTimer?.invalidate()
     }
 
     private func cameBack() {

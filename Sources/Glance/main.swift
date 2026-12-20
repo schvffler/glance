@@ -17,21 +17,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             switch phase {
             case .rest:
-                overlay.show()
-                playBreakSound(settings.soundPath, volume: settings.startVolume)
+                let decision = BreakRules.decide(settings)
+                if decision.showReminder { overlay.show() }
+                if decision.playSound { SoundLibrary.play(settings.soundPath, volume: settings.startVolume) }
             case .focus:
                 overlay.hide()
             }
         }
         engine.onBreakFinished = { [weak self] in
             guard let self else { return }
-            playBreakSound(settings.endSoundPath, volume: settings.endVolume)
+            // Look again: a call may have started during the break.
+            if BreakRules.decide(settings).playSound {
+                SoundLibrary.play(settings.endSoundPath, volume: settings.endVolume)
+            }
         }
-    }
-
-    private func playBreakSound(_ path: String, volume: Double) {
-        if settings.muteWhenMicOrCameraInUse && MediaActivity.micOrCameraInUse { return }
-        SoundLibrary.play(path, volume: volume)
+        engine.holdReason = { [weak self] in
+            guard let self else { return nil }
+            let decision = BreakRules.decide(settings)
+            return decision.holds ? decision.reasons.joined(separator: ", ") : nil
+        }
     }
 }
 
