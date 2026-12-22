@@ -112,14 +112,10 @@ struct PanelView: View {
                     ))
                 }
             }
-            Text("Unless one of these apps is open")
+            Text("When this app is open…")
                 .font(.headline)
                 .padding(.top, 4)
             appList
-            Text("If several apply, the quietest choice wins. “Nothing” keeps the break waiting until it's over.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .controlSize(.small)
     }
