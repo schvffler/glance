@@ -32,7 +32,7 @@ Needs macOS 26 or later and Swift 6.2 (Command Line Tools are enough).
 ./scripts/build-app.sh --install  # also copies it to /Applications and starts it
 ```
 
-To make a release zip: `./scripts/release.sh 0.2.0` (output in `build/release`).
+To make a release zip: `./scripts/release.sh 0.3.0` (output in `build/release`).
 
 Try the reminder without waiting 20 minutes:
 
