@@ -20,9 +20,9 @@ enum BreakStyle: String, CaseIterable, Identifiable {
     var playsSound: Bool { self == .reminderAndSound || self == .soundOnly }
 }
 
-/// Situations the user can set a break style for.
+/// General situations the user can set a break style for. Apps on the user's list override them.
 enum Situation: String, CaseIterable, Identifiable {
-    case camera, microphone, playback, apps
+    case camera, microphone, playback
 
     var id: String { rawValue }
 
@@ -31,7 +31,6 @@ enum Situation: String, CaseIterable, Identifiable {
         case .camera: "Camera is in use"
         case .microphone: "Microphone is in use"
         case .playback: "Audio or video is playing"
-        case .apps: "One of these apps is open"
         }
     }
 
@@ -41,11 +40,10 @@ enum Situation: String, CaseIterable, Identifiable {
         case .camera: "camera in use"
         case .microphone: "microphone in use"
         case .playback: "something is playing"
-        case .apps: "an app on your list is open"
         }
     }
 
-    var defaultStyle: BreakStyle { self == .apps ? .nothing : .reminderOnly }
+    var defaultStyle: BreakStyle { .reminderOnly }
 }
 
 /// The outcome for one break: what to show and play, and which situations caused it.
@@ -60,35 +58,40 @@ struct BreakDecision {
 
 @MainActor
 enum BreakRules {
-    /// Looks at what is going on right now. When several situations apply, the quietest wins.
+    /// Looks at what is going on right now. An open app from the user's list replaces the
+    /// general situations; otherwise those count. When several apply, the quietest wins.
     /// Only runs when a break is about to start or end (or every few seconds while one is waiting).
     static func decide(_ settings: Settings) -> BreakDecision {
+        let apps = openApps(from: settings.ruleApps)
+        if !apps.isEmpty {
+            return combine(apps.map { (settings.style(forApp: $0), "\(AppInfo.name($0)) is open") })
+        }
+        return combine(Situation.allCases.filter(isActive).map { (settings.style(for: $0), $0.reason) })
+    }
+
+    static func combine(_ rules: [(style: BreakStyle, reason: String)]) -> BreakDecision {
         var decision = BreakDecision()
-        for situation in Situation.allCases where isActive(situation, settings) {
-            let style = settings.style(for: situation)
+        for (style, reason) in rules {
             decision.showReminder = decision.showReminder && style.showsReminder
             decision.playSound = decision.playSound && style.playsSound
-            if style != .reminderAndSound { decision.reasons.append(situation.reason) }
+            if style != .reminderAndSound { decision.reasons.append(reason) }
         }
         return decision
     }
 
-    static func isActive(_ situation: Situation, _ settings: Settings) -> Bool {
+    static func isActive(_ situation: Situation) -> Bool {
         switch situation {
         case .camera: MediaActivity.cameraInUse
         case .microphone: MediaActivity.microphoneInUse
         case .playback: MediaActivity.playbackActive
-        case .apps: !openApps(from: settings.ruleApps).isEmpty
         }
     }
 
+    /// The given apps that are running, each once, in list order.
     static func openApps(from bundleIDs: [String]) -> [String] {
         guard !bundleIDs.isEmpty else { return [] }
-        let wanted = Set(bundleIDs)
-        return NSWorkspace.shared.runningApplications.compactMap { app in
-            guard let id = app.bundleIdentifier, wanted.contains(id) else { return nil }
-            return id
-        }
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        return bundleIDs.filter(running.contains)
     }
 }
 

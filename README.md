@@ -5,7 +5,8 @@ A tiny macOS menu bar app for eye breaks. By default it follows the 20-20-20 rul
 - When a break starts, a small black strip grows out of the notch with a countdown. No full-screen overlay, no focus stealing. Hover it to skip the break.
 - Click the eye in the menu bar for the timer, pause / break now / start over, and settings (interval, break length, sounds and volume, open at login). Right-click it to quit.
 - Pick a break sound from the ones built into macOS (Mac alert sounds and the Modern, Newer and Classic tones) or your own in ~/Library/Sounds. Choose one sound for when a break starts and another for when it ends; each has its own volume and previews when you pick it.
-- Choose what a break does while the camera is in use, the microphone is in use, audio or video is playing, or one of the apps you picked is open: reminder and sound, reminder only, sound only, or nothing (the break waits until it's over). By default calls, dictation and videos get a silent reminder.
+- Choose what a break does while the camera is in use, the microphone is in use, or audio or video is playing: reminder and sound, reminder only, sound only, or nothing (the break waits until it's over). By default calls, dictation and videos get a silent reminder.
+- Add apps with their own choice. While one of them is open, it overrides the camera, microphone and playback settings.
 - Locking the screen or sleeping counts as a break: when you come back, a fresh cycle starts (can be turned off).
 
 ## Install

@@ -16,6 +16,8 @@ final class Settings {
         static let resetAfterAway = "resetAfterAway"
         static let muteWhenMicOrCameraInUse = "muteWhenMicOrCameraInUse"  // old switch, read once to carry it over
         static let ruleApps = "ruleApps"
+        static let appStyles = "appStyles"
+        static let sharedAppStyle = "style.apps"  // old choice for all listed apps, read to carry it over
         static func style(_ s: Situation) -> String { "style.\(s.rawValue)" }
     }
 
@@ -35,8 +37,27 @@ final class Settings {
     var endVolume: Double { didSet { defaults.set(endVolume, forKey: Key.endVolume) } }
     /// What a break does in each situation.
     private(set) var styles: [Situation: BreakStyle] = [:]
-    /// Bundle IDs of the apps for the "one of these apps is open" situation.
-    var ruleApps: [String] { didSet { defaults.set(ruleApps, forKey: Key.ruleApps) } }
+    /// Bundle IDs of the apps with their own break style, in the order they were added.
+    private(set) var ruleApps: [String] { didSet { defaults.set(ruleApps, forKey: Key.ruleApps) } }
+    /// What a break does while each of those apps is open.
+    private var appStyles: [String: BreakStyle] = [:] {
+        didSet { defaults.set(appStyles.mapValues(\.rawValue), forKey: Key.appStyles) }
+    }
+
+    func style(forApp bundleID: String) -> BreakStyle { appStyles[bundleID] ?? .nothing }
+
+    func setStyle(_ style: BreakStyle, forApp bundleID: String) { appStyles[bundleID] = style }
+
+    func addApp(_ bundleID: String) {
+        guard !ruleApps.contains(bundleID) else { return }
+        ruleApps.append(bundleID)
+        appStyles[bundleID] = .nothing
+    }
+
+    func removeApp(_ bundleID: String) {
+        ruleApps.removeAll { $0 == bundleID }
+        appStyles[bundleID] = nil
+    }
 
     func style(for situation: Situation) -> BreakStyle { styles[situation] ?? situation.defaultStyle }
 
@@ -69,6 +90,11 @@ final class Settings {
         startVolume = defaults.double(forKey: Key.startVolume)
         ruleApps = defaults.stringArray(forKey: Key.ruleApps) ?? []
         endVolume = defaults.double(forKey: Key.endVolume)
+        let savedAppStyles = defaults.dictionary(forKey: Key.appStyles) as? [String: String] ?? [:]
+        let sharedAppStyle = defaults.string(forKey: Key.sharedAppStyle).flatMap(BreakStyle.init) ?? .nothing
+        for app in ruleApps {
+            appStyles[app] = savedAppStyles[app].flatMap(BreakStyle.init) ?? sharedAppStyle
+        }
         let mutedForCalls = defaults.object(forKey: Key.muteWhenMicOrCameraInUse) as? Bool ?? true
         for situation in Situation.allCases {
             if let raw = defaults.string(forKey: Key.style(situation)), let style = BreakStyle(rawValue: raw) {

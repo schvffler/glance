@@ -105,8 +105,16 @@ struct PanelView: View {
             Text("While…")
                 .font(.headline)
             ForEach(Situation.allCases) { situation in
-                row(situation.title) { stylePicker(situation) }
+                row(situation.title) {
+                    stylePicker(situation.title, Binding(
+                        get: { settings.style(for: situation) },
+                        set: { settings.setStyle($0, for: situation) }
+                    ))
+                }
             }
+            Text("Unless one of these apps is open")
+                .font(.headline)
+                .padding(.top, 4)
             appList
             Text("If several apply, the quietest choice wins. “Nothing” keeps the break waiting until it's over.")
                 .font(.caption)
@@ -116,11 +124,8 @@ struct PanelView: View {
         .controlSize(.small)
     }
 
-    private func stylePicker(_ situation: Situation) -> some View {
-        Picker(situation.title, selection: Binding(
-            get: { settings.style(for: situation) },
-            set: { settings.setStyle($0, for: situation) }
-        )) {
+    private func stylePicker(_ title: String, _ selection: Binding<BreakStyle>) -> some View {
+        Picker(title, selection: selection) {
             ForEach(BreakStyle.allCases) { Text($0.title).tag($0) }
         }
         .labelsHidden()
@@ -137,8 +142,12 @@ struct PanelView: View {
                     Text(AppInfo.name(bundleID))
                         .lineLimit(1)
                     Spacer()
+                    stylePicker(AppInfo.name(bundleID), Binding(
+                        get: { settings.style(forApp: bundleID) },
+                        set: { settings.setStyle($0, forApp: bundleID) }
+                    ))
                     Button {
-                        settings.ruleApps.removeAll { $0 == bundleID }
+                        settings.removeApp(bundleID)
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -152,14 +161,12 @@ struct PanelView: View {
                 if !running.isEmpty {
                     Section("Open now") {
                         ForEach(running, id: \.self) { id in
-                            Button(AppInfo.name(id)) { settings.ruleApps.append(id) }
+                            Button(AppInfo.name(id)) { settings.addApp(id) }
                         }
                     }
                 }
                 Button("Choose from Applications…") {
-                    if let id = AppInfo.chooseApp(), !settings.ruleApps.contains(id) {
-                        settings.ruleApps.append(id)
-                    }
+                    if let id = AppInfo.chooseApp() { settings.addApp(id) }
                 }
             }
             .fixedSize()
